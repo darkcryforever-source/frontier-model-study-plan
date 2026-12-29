@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontier model study plan</title>
+<meta name="description" content="A 23-week plan for understanding frontier language model architecture, with progress tracking.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%232468c8'%3E%3Crect x='4' y='4' width='24' height='6' rx='2'/%3E%3Crect x='4' y='13' width='24' height='6' rx='2'/%3E%3Crect x='4' y='22' width='24' height='6' rx='2' opacity='.4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the plan</a>
+<div class="page">
+  <nav class="rail" aria-label="Weeks"><div id="stack"></div></nav>
+  <main id="main">
+    <header class="top">
+      <h1>Frontier model study plan</h1>
+      <p class="lede">From backpropagation to explaining a model I’ve never seen, using only its config file and technical report.</p>
+      <dl class="facts" id="facts"></dl>
+      <p class="next"><a class="button" id="continue" href="#w1"></a><span id="pace"></span></p>
+      <p class="alert" id="storage-alert" role="alert" hidden>This browser is blocking saved data, so progress will be lost when you close the page.</p>
+    </header>
+
+    <div id="phases"></div>
+
+    <section id="numbers" class="block">
+      <h2>My numbers</h2>
+      <p>Work these out from the config first. The published parameter count appears once I’ve entered mine. KB per token and fixed MB are the memory it needs for its context.</p>
+      <div id="models"></div>
+    </section>
+
+    <section id="tradeoffs" class="block">
+      <h2>Upgrade trade-offs</h2>
+      <p>One entry per Phase 3 upgrade, in my own words. The Phase 3 gate needs all of them.</p>
+      <div id="upgrades"></div>
+    </section>
+
+    <section id="fields" class="block">
+      <h2>Config fields</h2>
+      <p>I tick a field when I can explain it without looking it up. <span id="field-count"></span></p>
+      <div id="field-groups"></div>
+    </section>
+
+    <section id="diagram" class="block">
+      <h2>What the plan covers</h2>
+      <p>Phase 3 targets attention and the feed-forward network, the two parts that have changed most since 2017.</p>
+      <div class="arch">
+        <div class="part"><b>Tokenizer, embedding</b><p>Byte-pair encoding<small>2017: the same idea. Phase 2.</small></p></div>
+        <div class="repeat"><p class="cap">One transformer layer, repeated many times</p>
+        <div class="residual">
+        <div class="part"><b>Normalization</b><p>RMSNorm, before attention<small>2017: LayerNorm, after it. Phase 2.</small></p></div>
+        <div class="part key"><b>Attention</b><p>RoPE, GQA, MLA, sparse and linear attention<small>2017: full attention, sinusoidal positions. Phases 2, 3 and 4.</small></p></div>
+        <div class="part sum"><b aria-label="Residual connection"></b><p>Residual connection: mostly plain addition, but mHC in DeepSeek V4 and Attention Residuals in Kimi K3<small>2017: plain addition. Phases 1 and 4.</small></p></div>
+        </div>
+        <div class="residual">
+        <div class="part"><b>Normalization</b><p>RMSNorm, before the feed-forward network<small>2017: LayerNorm, after it. Phase 2.</small></p></div>
+        <div class="part key"><b>Feed-forward</b><p>SwiGLU, mixture of experts<small>2017: one dense ReLU network. Phases 2 and 3.</small></p></div>
+        <div class="part sum"><b aria-label="Residual connection"></b><p>A second residual connection, around the feed-forward network only<small>2017: plain addition. Phases 1 and 4.</small></p></div>
+        </div>
+        </div>
+        <div class="part"><b>Final normalization</b><p>One RMSNorm after the last layer<small>2017: not needed, because each layer ended with one. Phase 2.</small></p></div>
+        <div class="part last"><b>Output layer</b><p>A probability for every possible next token<small>2017: the same idea. Phase 1.</small></p></div>
+      </div>
+    </section>
+
+    <section id="rules" class="block">
+      <h2>How I study</h2>
+      <ul>
+        <li><strong>Rebuild from blank.</strong> Watch or read a section, close it, then rewrite the code from an empty file.</li>
+        <li><strong>No AI-written code.</strong> Claude can explain ideas and give hints, but not solutions.</li>
+        <li><strong>Attempt first, compare second.</strong> Reference code comes after a real attempt.</li>
+        <li><strong>Predict, then measure.</strong> Work out parameters and memory by hand before running anything.</li>
+      </ul>
+    </section>
+
+    <section id="settings" class="block">
+      <h2>Settings and backup</h2>
+      <div class="setting">
+        <label for="start">Start date</label>
+        <input type="date" id="start">
+      </div>
+      <div class="setting">
+        <input type="checkbox" id="short">
+        <label for="short">Use the 19-week version <small>Skips linear attention, DeepSeek V4 and Kimi K3. Progress in those weeks is kept.</small></label>
+      </div>
+      <p>Progress is saved only in this browser. Nothing I type here is sent to GitHub or anyone else. Download a backup now and then, or to move to another device.</p>
+      <p class="actions">
+        <button type="button" id="export">Download backup</button>
+        <button type="button" id="import">Restore backup</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </p>
+      <p id="backup-status" role="status"></p>
+    </section>
+  </main>
+</div>
+<script src="plan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
